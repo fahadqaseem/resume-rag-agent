@@ -201,6 +201,93 @@ resume-rag-agent/
 - [x] **v3 — Corrective RAG + UI:** Added batched structured relevance **grader node** with safe `fallback` branch and the interactive **Streamlit** app with side-by-side retriever comparison
 - [x] **v4 — 100% Offline Apple Silicon Mode:** Added native Swift `FoundationModels` bridge (`DynamicGenerationSchema` guided generation, no Xcode required) + offline `all-MiniLM-L6-v2` ONNX embeddings in Chroma, toggleable right in the Streamlit sidebar and `main.py --apple`
 
+---
+
+## 🍴 Fork It & Use Your Own Resume
+
+Want to run this on **your own resume**?
+
+1. **Fork & install**
+   ```bash
+   git clone https://github.com/<your-username>/resume-rag-agent.git
+   cd resume-rag-agent
+   python3 -m venv .venv && source .venv/bin/activate
+   pip install -r requirements.txt
+   ```
+2. **Swap in your resume** (`.tex`, `.txt`, or `.md`):
+   - **Quickest:** replace `data/resume.tex` with your own `.tex` file—*or* keep the repo untouched and upload any `.tex` / `.txt` / `.md` file directly in the Streamlit sidebar (or pass `python main.py path/to/your_resume.md`).
+   - If you use a different default filename (e.g., `data/resume.md`), update `DEFAULT_RESUME` in `app.py` and the default path in `main.py`.
+   - **Automatic re-indexing:** Chroma collection names are hashed from your chunk text (SHA-256), so changing your resume automatically creates a fresh vector index—no manual reset needed (you can optionally delete `.chroma/` to remove old vectors).
+3. **Customize sample prompts (optional):** update `SAMPLE_QUESTIONS` in `app.py` so the starter buttons match your own background and projects.
+4. **Pick your backend:**
+   - **Gemini Cloud:** create `.env` with `GOOGLE_API_KEY="your-key"` (already ignored by `.gitignore`—never commit it).
+   - **Apple On-Device (macOS 26+ Apple Silicon):** no API key needed—run `python main.py --apple` or pick **Apple On-Device (100% Local)** in the Streamlit sidebar.
+5. **Privacy check before pushing:** if your fork is **public**, consider redacting your phone number, email, and home address from your resume file.
+
+---
+
+## 🔮 Future Work: Adding This as a Website Chatbot
+
+Since browsers can't run Python or Apple's `FoundationModels` directly—and you must **never** expose a Gemini API key in frontend JavaScript—both hosting options share one simple bridge:
+
+```text
+Visitor on your website (floating JS chat bubble)
+          │  POST /chat  { "question": "..." }
+          ▼
+   Tiny FastAPI server (~30 lines, CORS + rate limit)
+          │  calls agent.invoke({"question": q})
+          ▼
+   Existing src/agent.py + src/retriever.py
+```
+
+### Three small pieces to add
+1. **`api.py` (FastAPI wrapper, ~30 lines):** exposes `POST /chat` returning `{ "answer": "...", "steps": [...] }`, with CORS locked to your domain (e.g., `https://fahadqaseem.com`), IP rate limiting, and a max input length (e.g., 300 characters).
+2. **Short conversation memory (optional):** right now each question is single-turn. Passing the last 3–4 turns into LangGraph `State` (plus a quick query-rewrite step for retrieval) lets visitors ask follow-ups like *"tell me more about that project"*.
+3. **Drop-in chat widget:** a self-contained HTML/CSS/JS floating bubble (`position: fixed; bottom: 20px; right: 20px;`) with 2–3 clickable starter chips (e.g., *"What is your research?"*, *"Show robotics & 3D vision work"*, *"iOS / Apple experience?"*) that sends `fetch("https://your-api/chat", ...)`. Works on any static site, React, or Next.js portfolio.
+
+### Two ways to host it
+
+#### Option A — Your Mac as the server (Apple On-Device)
+```text
+Your website ──HTTPS──▶ Cloudflare Tunnel (free) ──▶ FastAPI on Apple Silicon
+                                                        │
+                                            Chroma (all-MiniLM-L6-v2)
+                                            + src/apple_fm_cli.swift
+```
+- Run FastAPI with `backend="apple"` and `embedding_backend="local"`.
+- Expose it over free HTTPS with **Cloudflare Tunnel** (`cloudflared`) to a subdomain like `rag.yourdomain.com`—no router port forwarding or exposed home IP.
+- Keep the Mac awake during demos (e.g., `caffeinate -s`) and guard inference with an `asyncio.Lock` queue so concurrent visitors wait cleanly instead of colliding (~1 request at a time, ~4.5–5s/turn).
+- Have the chat widget show a friendly *"Offline — server is sleeping"* message when the Mac is closed.
+
+#### Option B — Cloud hosting + Gemini API
+```text
+Your website ──HTTPS──▶ Cloud Run / Render / Railway / Fly.io
+                            │  GOOGLE_API_KEY in host secrets
+                            ▼
+                       FastAPI + Gemini (3.5 Flash Lite + gemini-embedding-001)
+```
+- Deploy the same FastAPI app and store `GOOGLE_API_KEY` as a secret environment variable on the host (never in GitHub or frontend code).
+- Pre-build `.chroma/` during the Docker/container build so cold starts don't re-embed on every wake-up.
+- Add IP rate limiting and input-length caps; on Gemini's free tier watch RPM/RPD limits (and note free-tier prompt review—switch to a paid tier with a small budget cap for higher limits and zero training use).
+- **Fastest no-DevOps shortcut:** deploy `app.py` directly from GitHub on **Streamlit Community Cloud** in ~2 minutes and link to it from your portfolio.
+
+### Hosting comparison
+
+| | Mac + Apple On-Device | Cloud + Gemini |
+|---|---|---|
+| **Cost** | $0 (electricity only) | $0 free tier (caps) or pennies/month |
+| **Uptime** | Only when Mac is awake | 24/7 |
+| **Latency** | ~4.5–5s/turn | ~1–2s/turn |
+| **Concurrency** | ~1 user at a time (needs queue) | Many simultaneous users |
+| **Privacy** | 100% local | Cloud API (paid tier for zero training use) |
+| **Grader accuracy** | Good (occasional ~3B false positive) | Stronger |
+| **Best for** | Low-traffic learning demos & live flex | Permanent public portfolio widget |
+
+### Recommended order to build it
+1. Wrap `agent.invoke(...)` in a small **FastAPI** `POST /chat` endpoint (works for both backends).
+2. Wire up the floating chat widget on your site and test it live off your Mac via **Cloudflare Tunnel**.
+3. When you want 24/7 uptime, flip the env var to `backend="gemini"` and deploy the exact same FastAPI container to **Cloud Run**, **Render**, or **Railway**.
+
 <div align="center">
   <sub>Built with curiosity to learn RAG end-to-end — feel free to fork it and swap in your own resume!</sub>
 </div>
