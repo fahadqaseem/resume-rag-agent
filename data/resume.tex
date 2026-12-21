@@ -1,0 +1,303 @@
+%=====================================================================
+%  FAHAD QASEEM KHAWAR : BASE RESUME V1.6 (MASTER, Dec 2026)
+%  Single source of truth. Every bullet is written in STAR form
+%  (situation/task, action, measurable result).
+%  To tailor: copy to 02 Tailored Resumes/<YYYY-MM Company Role>/,
+%  then edit HEADLINE, SUMMARY, the Show switches, bullet order and wording
+%  to mirror the posting. Never add a claim that is not in this file.
+%  Changes from V1.5: Ph.D. (Prof. Zichun Zhong) and 3D reconstruction work,
+%  expanded REIL/VLA results, Hamtramck OCR, GPA 3.87, FAISS wording fixed
+%  (exact search), intrusion-detection metrics removed (data leakage),
+%  duplicate weather project merged into the internship.
+%  Compile with pdfLaTeX (Overleaf default).
+%=====================================================================
+\documentclass[letterpaper,10pt]{article}
+
+\usepackage[letterpaper,top=0.45in,bottom=0.45in,left=0.55in,right=0.55in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{charter}
+\usepackage{titlesec}
+\usepackage{needspace}
+\usepackage{enumitem}
+\usepackage{tabularx}
+\usepackage[usenames,dvipsnames]{xcolor}
+\usepackage[hidelinks]{hyperref}
+\input{glyphtounicode}
+\pdfgentounicode=1
+
+\hypersetup{pdftitle={Fahad Qaseem Khawar - Resume},pdfauthor={Fahad Qaseem Khawar}}
+\definecolor{accent}{HTML}{1F3A5F}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\tabcolsep}{0pt}
+\raggedright
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+
+%=====================================================================
+%  VARIANT CONTROLS
+%=====================================================================
+\newcommand{\Headline}{AI/ML \& Computer Vision Researcher \;|\; 3D Reconstruction \& Neural Graphics \;|\; Robot Learning}
+
+\newcommand{\Summary}{Incoming Ph.D. student in Computer Science at Wayne State University (from January 2027, advisor Prof. Zichun Zhong) with an M.S. in Computer Science (GPA 3.87), a B.S. in Electronics Engineering and IEEE-published research. Builds and evaluates 3D vision and deep learning systems end to end: a multi-view \textbf{image-to-mesh reconstruction pipeline} (VGGT, TSDF fusion, MeshFlow, Triangle Splatting), \textbf{failure detection for vision-language-action robot policies} validated with 200,000+ exact-state simulator replays, diffusion models for medical image reconstruction and transformer-based entity resolution over degraded archives. Strong in the systems layer (CUDA and Slurm HPC jobs, FAISS search, IPC optimization, C++ hot paths, regression-tested evaluation harnesses) and known for reproducing papers carefully and reporting negative results honestly. Previously owned SLA-driven computer vision data pipelines and co-founded an agency serving 200+ clients.}
+
+% Section and block switches: change the suffix to true or false
+\newif\ifShowPhD          \ShowPhDtrue
+\newif\ifShowMS           \ShowMStrue
+\newif\ifShowBS           \ShowBStrue
+\newif\ifShowZHONG        \ShowZHONGtrue
+\newif\ifShowREIL         \ShowREILtrue
+\newif\ifShowER           \ShowERtrue
+\newif\ifShowMED          \ShowMEDtrue
+\newif\ifShowOUT          \ShowOUTtrue
+\newif\ifShowIMAGEWORK    \ShowIMAGEWORKtrue
+\newif\ifShowCRM          \ShowCRMtrue
+\newif\ifShowTERRA        \ShowTERRAtrue
+\newif\ifShowIOT          \ShowIOTtrue
+\newif\ifShowEMG          \ShowEMGtrue
+\newif\ifShowNIDS         \ShowNIDStrue
+\newif\ifShowAPPLE        \ShowAPPLEtrue
+\newif\ifShowAPPLEACAD    \ShowAPPLEACADtrue
+\newif\ifShowSEMI         \ShowSEMItrue
+\newif\ifShowECOM         \ShowECOMtrue
+\newif\ifShowSHELL        \ShowSHELLtrue
+\newif\ifShowASB          \ShowASBtrue
+\newif\ifShowPUBS         \ShowPUBStrue
+\newif\ifShowSKILLS       \ShowSKILLStrue
+
+%=====================================================================
+%  STYLE MACROS
+%=====================================================================
+\titleformat{\section}{\needspace{4\baselineskip}\large\bfseries\color{accent}}{}{0pt}{\MakeUppercase}[\vspace{-6pt}\color{accent}\rule{\linewidth}{0.6pt}]
+\titlespacing*{\section}{0pt}{6pt}{4pt}
+\setlist[itemize]{leftmargin=1.1em,itemsep=1pt,parsep=0pt,topsep=2pt,label=\textbullet}
+
+% \role{Title}{Org, Location}{Dates}
+\newcommand{\role}[3]{\needspace{4\baselineskip}%
+  \begin{tabularx}{\linewidth}{@{}X@{\hspace{10pt}}r@{}}
+    \textbf{#1}, \textit{#2} & \textbf{#3}\\
+  \end{tabularx}\vspace{-2pt}}
+% \project{Name}{Stack}
+\newcommand{\project}[2]{\needspace{4\baselineskip}\textbf{#1} \;|\; \textit{\small #2}\vspace{-1pt}}
+\newcommand{\skillrow}[2]{\textbf{#1:} #2\\[1.5pt]}
+\newcommand{\dash}{\,\textendash\,}
+
+%=====================================================================
+\begin{document}
+
+% ===== HEADER =====
+\begin{center}
+  {\LARGE\bfseries\color{accent} FAHAD QASEEM KHAWAR}\\[3pt]
+  {\small \Headline}\\[3pt]
+  \small Detroit, MI \;|\; (313) 910-3524 \;|\; \href{mailto:fahadq@wayne.edu}{fahadq@wayne.edu} \;|\; \href{https://www.linkedin.com/in/fahadqaseem/}{linkedin.com/in/fahadqaseem} \;|\; \href{https://github.com/fahadqaseem}{github.com/fahadqaseem} \;|\; \href{https://fahadqaseem.com/}{fahadqaseem.com}
+\end{center}
+\vspace{-6pt}
+
+% ===== SUMMARY =====
+\section{Professional Summary}
+{\small \Summary}
+
+% ===== EDUCATION =====
+\section{Education}
+\ifShowPhD
+\role{Ph.D. in Computer Science}{Wayne State University, Detroit, MI}{Starting Jan 2027}
+{\small Advisor: Prof. Zichun Zhong. Research: sparse, lightweight, anisotropic mesh reconstruction from multi-view images; neural rendering with triangle and Gaussian primitives. Fully funded scholarship with teaching assistantship.}
+\vspace{4pt}
+\fi
+\ifShowMS
+\role{M.S. in Computer Science (GPA 3.87/4.0)}{Wayne State University, Detroit, MI}{Dec 2026}
+{\small Coursework: Advanced Cyber-Human Interactions (neural 3D modeling), AR/VR, Computer Vision \& Pattern Recognition, Machine Learning, Deep Learning, Large Language Models, Artificial Intelligence, Parallel Computing, Computer Architecture, Data Structures \& Algorithms, Database Management, Object-Oriented Programming.}
+\vspace{4pt}
+\fi
+\ifShowBS
+\role{B.S. in Electronics Engineering}{Ghulam Ishaq Khan (GIK) Institute of Engineering Sciences and Technology, Swabi, Pakistan}{Jul 2020}
+{\small Coursework: Digital Signal Processing, Microcontrollers, Circuit Design, Control Systems, Embedded Systems, Sensors, Computer Architecture, C++ and Python programming.}
+\vspace{4pt}
+\fi
+
+% ===== SKILLS =====
+\ifShowSKILLS
+\section{Technical Skills}
+{\small
+\skillrow{3D Vision \& Graphics}{3D reconstruction, multi-view geometry, VGGT, TSDF fusion, point clouds, mesh generation (MeshFlow, flow matching), 3D Gaussian Splatting, Gaussian Surfels, Triangle Splatting, neural rendering, Chamfer distance, F-score, normal consistency, PSNR, Blender}
+\skillrow{Robot Learning}{Vision-language-action (VLA) policies (OpenVLA-OFT, Pi0.5 via LeRobot), LIBERO simulation, exact-state replay, failure detection, point-of-no-return labeling, budgeted and conformal alarm thresholds, task-disjoint evaluation}
+\skillrow{AI / ML}{Deep learning, computer vision, diffusion models, transformers, equivariant networks, vision-language models (LLaVA, CLIP, SAM), GRU and sequence models, graph neural networks (ST-GNN), contrastive and self-supervised learning, entity resolution, LLMs, OCR and document extraction, anomaly detection, uncertainty and calibration}
+\skillrow{Frameworks}{PyTorch, TensorFlow, Hugging Face, sentence-transformers, OpenCV, Open3D, scikit-learn, pandas, NumPy, SciPy, XGBoost, LightGBM, FAISS, networkx}
+\skillrow{Infrastructure \& HPC}{CUDA, NVIDIA A100 and L40S GPUs, Slurm HPC clusters, Docker, Linux, Git, AWS, Azure, MongoDB, CMake, ArcGIS, secure SFTP pipelines, JSON/JSONL/CSV data pipelines}
+\skillrow{Backend \& Apps}{FastAPI, Flask, Django, Node.js, REST, WebSockets, asyncio, Pydantic, Typer CLI, multiprocessing and IPC optimization, Pytest, Selenium, SonarQube; Swift, SwiftUI, React, Next.js, Flutter}
+\skillrow{Hardware \& Embedded}{Microcontrollers, sensors and EMG signal acquisition, digital signal processing, circuit design, control systems, embedded systems, bench testing (oscilloscope, multimeter)}
+\skillrow{Languages}{Python, C++, Swift, SQL (MySQL), TypeScript, C\#, Java, Kotlin, Go, Dart, Bash/Shell, HTML/CSS}
+}
+\fi
+
+% ===== EXPERIENCE =====
+\section{Research \& Professional Experience}
+\ifShowZHONG
+\role{Graduate Researcher, Neural 3D Reconstruction \& Mesh Generation}{Prof. Zichun Zhong's lab, Wayne State University, Detroit, MI}{Sep 2026\dash Present}
+\begin{itemize}
+  \item Building an end-to-end pipeline that turns multi-view photos into \textbf{sparse, lightweight, anisotropic meshes}: VGGT (depth and cameras) $\rightarrow$ TSDF fusion $\rightarrow$ MeshFlow (watertight anisotropic mesh) $\rightarrow$ Triangle Splatting+ (photo-driven refinement), with every stage modular and swappable; this is the basis of a planned SIGGRAPH-style paper on anisotropic triangle splatting.
+  \item Reproduced \textbf{MeshFlow: Mesh Generation with Equivariant Flow Matching (SIGGRAPH 2026)} at small scale from the authors' code: verified permutation equivariance numerically (max deviation $\sim$10$^{-7}$) and the key ablation, with nested optimal-transport coupling giving \textbf{5$\times$ lower Chamfer error} than random pairing at 2 Euler steps (0.030 vs. 0.157).
+  \item Audited the released MeshFlow code against the paper and documented \textbf{five implementation differences}, including a pairing-cost change (squared vs. plain distance) that alters \textbf{37\% of matched triangle pairs} and a fixed 4,096-point input that blocks denser reconstructions.
+  \item Diagnosed off-surface outliers in Gaussian-based gap filling: with no camera coverage a 3D Gaussian has a \textbf{$\sim$40\% chance of being an outlier} because Gaussians are volumetric, not surface-bound; traced 21\% of outliers to the inside of the true surface and moved the pipeline to surface-native triangle primitives instead of vanilla 3DGS.
+  \item Set up fair, controlled evaluation (equal 1M-point budgets, fixed seeds and sampling): showed \textbf{VGGT + TSDF fusion beats raw VGGT point maps} on Chamfer distance, and that going from 8 to 12 views improves Chamfer from \textbf{5.58 to 5.29} with higher F-score and recall.
+  \item Reproduced Triangle Splatting and Triangle Splatting+ on the Wayne State HPC grid (CUDA, NVIDIA L40S): PSNR within \textbf{0.07 dB} of the published result (25.14 vs. 25.21); measured TS+ training \textbf{1.7$\times$ faster} (34 vs. 59 min) with \textbf{6$\times$ fewer vertices} (2.19M vs. 13.6M), with identical Chamfer (5.58) on Mac and cluster confirming setup parity.
+  \item Showed TS+ meshes are dense and non-watertight (\textbf{1.32 triangles per vertex} vs. $\sim$6 for a closed manifold), then designed the fix: seed TS+ with MeshFlow's watertight mesh, disable its subdivision and pruning, and let photos refine only appearance, joining geometry-driven and image-driven reconstruction.
+  \item Writing MeshFlow training code with flexible input resolution (the public release has none) for ShapeNet experiments with 20\textendash{}30 views.
+\end{itemize}
+\vspace{3pt}
+\fi
+\ifShowREIL
+\role{Graduate Researcher, Robot Learning \& Embodied AI}{REIL Lab with Prof. Yi Zhu, Wayne State University, Detroit, MI}{Aug 2026\dash Present}
+\begin{itemize}
+  \item Study \textbf{timely failure detection for vision-language-action (VLA) robot policies}: an alarm only helps if it rings before the \textbf{point of no return}, the step after which a failing run can no longer be rescued.
+  \item Built the full pipeline on the Wayne State HPC cluster (Slurm, L40S GPUs): OpenVLA-OFT on LIBERO-10 long-horizon tasks, with points of no return \textbf{measured by restoring exact simulator states} and re-running the policy; ran \textbf{200,000+ replays} (20 per step) for OpenVLA and Pi0.5 over $\sim$9 days on fixed hardware for seed-consistent ground truth.
+  \item Found that only \textbf{81 of 167 failures} have a mid-run point of no return (55 lost from step 0, 31 recoverable), and that most are missed grasps where the gripper touches the object a median of 80 steps earlier.
+  \item Ran a variance decomposition of VLA internal representations: \textbf{task identity explains $\sim$49\% of feature variance and task outcome only $\sim$1.5\%}, yet a linear probe still recovers success or failure at \textbf{87.6\% accuracy}, so outcome signal exists but is entangled with task encoding.
+  \item Benchmarked learned detectors (SAFE-style and Hide-and-Seek-style reimplementations, FailureSpot) against a simple progress rule: they rank failures well but \textbf{rarely warn in time on unseen tasks}; a GRU on physical signals caught \textbf{19 vs. 13 failures in time} at a 2.5\% false-alarm budget in 5 of 5 training runs, while reporting where it loses (robot-only inputs, Pi0.5).
+  \item Ported \textbf{Pi0.5} to the cluster (94\% success on a 200-run check) as a second policy, pre-registered the analysis plan, and now co-authoring a benchmark paper on failure recoverability for VLA models covering hidden-state, action-consistency, physical-signal and VLM detectors.
+\end{itemize}
+\vspace{3pt}
+\fi
+\ifShowER
+\role{Graduate Researcher, AI/ML (Grand Challenges Seed Grant)}{Wayne State University, Detroit, MI}{May 2026\dash Dec 2026}
+\begin{itemize}
+  \item Owned the linkage and evaluation architecture for \textbf{``AI-Driven Deep Mapping of Community and Human Environment Interactions across Time and Space,''} a Wayne State Grand Challenges seed grant (PI: Dr. Krysta Ryzewski) with Michigan Technological University, resolving identities across decades of degraded census and school-ledger records.
+  \item Replaced brittle rule-based SQL blocking with a \textbf{self-supervised deep entity resolution pipeline} (sentence-transformers, all-MiniLM-L6-v2), embedding a 28,470-record corpus into a 384-dimensional space so linkage survives the OCR corruption that breaks exact-match keys.
+  \item Built a \textbf{4-layer domain-aware corruption engine} (field dropout, 19th-century shorthand, phonetic drift, OCR glyph confusion) to synthesize training positives, raising estimated true-positive recall by \textbf{25\textendash{}40\%} over deterministic string matching.
+  \item Eliminated intra-household false merges by mining \textbf{[anchor, corrupted positive, sibling hard-negative] triplets} through precomputed O(1) hash maps instead of O(N$^2$) DataFrame scans, cutting mining latency by \textbf{over 99\%} and estimated false merges by \textbf{90\%+}.
+  \item Replaced $\sim$400M brute-force pairwise comparisons with batched \textbf{FAISS} inner-product search over normalized embeddings, then added triangle-bridge pruning and \textbf{weighted Louvain community detection} (networkx) to remove transitive chaining errors.
+  \item Unified training and inference serialization behind one canonical schema module, closing a 3-field vs. 16-field distribution drift and cutting each record from $\sim$338 to 80 characters (\textbf{76\% context reduction}).
+  \item Built a \textbf{Python OCR evaluation harness} benchmarking 5 models (GPT-4o, Gemini 2.0 Flash, GLM-4V, AWS Textract, PaddleOCR) on precision, recall, F1, field accuracy and character error rate, with normalized Levenshtein similarity and Hungarian-algorithm row alignment.
+  \item Removed a multiprocessing \textbf{IPC serialization bottleneck} that caused out-of-memory failures by pre-slicing ground truth into indexed dictionaries and routing comparisons to compiled \textbf{C++} Levenshtein bindings; hardened the harness with \textbf{42 automated regression tests} for reproducible, identically ordered metrics.
+  \item Extended the work to the \textbf{Hamtramck Explorer} map: OCR of building addresses on historical Sanborn fire-insurance maps ($\sim$12,000\textendash{}15,000 buildings) with rotation-robust reading, MiniLM-based sequential address correction and census cross-checks, delivered as a toggleable \textbf{ArcGIS} layer that tags building centroids with census records.
+\end{itemize}
+\vspace{3pt}
+\fi
+\ifShowMED
+\role{Graduate Researcher, Medical Imaging AI}{Wayne State University, Detroit, MI}{Aug 2025\dash Apr 2026}
+\begin{itemize}
+  \item Developed diffusion-based generative models in PyTorch for \textbf{temporal super-resolution of breast DCE-MRI}, reconstructing missing intermediate contrast-enhancement timepoints from sparsely sampled scans.
+  \item Designed a \textbf{Regularized Brownian Bridge framework} that reached PSNR 35.49, SSIM 0.94 and LPIPS 0.038 on a 58-patient breast cancer MRI dataset.
+  \item Ran long GPU training jobs on \textbf{NVIDIA A100} nodes, diagnosing CUDA, memory-limit and environment-mismatch failures to cut rerun cycles.
+\end{itemize}
+\vspace{3pt}
+\fi
+\ifShowOUT
+\role{Research Intern, Deep Learning}{Wayne State University, Detroit, MI}{May 2025\dash Jul 2025}
+\begin{itemize}
+  \item Built a weather-informed ML data pipeline joining NOAA meteorological, geographic, socioeconomic and infrastructure data for Michigan power-outage risk prediction across counties.
+  \item Re-architected the model from LSTM to \textbf{spatio-temporal graph neural networks} to capture spatial dependencies between regions, improving training stability, and built dashboard views for outage-risk metrics.
+\end{itemize}
+\vspace{3pt}
+\fi
+\ifShowIMAGEWORK
+\role{AI/ML Training Operations Lead}{Image2work, Copenhagen, Denmark (remote)}{Jun 2023\dash Nov 2024}
+\begin{itemize}
+  \item Owned secure, \textbf{SLA-driven data pipelines} (1-hour and 12-hour turnaround) for large-scale computer vision training datasets, with encrypted SFTP delivery, access controls and QA gates that kept \textbf{zero leakage} of client image data.
+  \item Scaled AI data operations from \textbf{1 to 20 team members}, writing SOPs, image-annotation workflows and runbooks that supported deep learning image-segmentation model development.
+  \item Served as escalation point for failed deliveries, running root-cause analysis across tooling, process and infrastructure with distributed cross-functional teams.
+\end{itemize}
+\vspace{3pt}
+\fi
+\ifShowCRM
+\role{Software and CRM Systems Engineer}{Truck It In, Islamabad, Pakistan}{Oct 2021\dash Jan 2022}
+\begin{itemize}
+  \item Implemented and configured HubSpot CRM for a high-growth logistics startup, improving sales-pipeline tracking, KPI reporting and operational visibility.
+  \item Built dashboards, market-intelligence workflows and CRM SOPs, and trained \textbf{20+ team members} to improve adoption and data quality.
+\end{itemize}
+\vspace{3pt}
+\fi
+
+% ===== PROJECTS =====
+\section{Selected Projects}
+\ifShowTERRA
+\project{TerraRescue: Trustworthy Vision-Language Model for Search-and-Rescue Terrain Analysis}{LLaVA-1.5-7B, QLoRA, CLIP, SAM, RUGD, PyTorch}
+\begin{itemize}
+  \item Built a multimodal terrain-analysis pipeline combining CLIP, SAM and fine-tuned LLaVA-1.5-7B for terrain classification, hazard detection and route guidance; QLoRA fine-tuning on 4,500 samples cut training loss from 4.25 to 1.26 in 3 epochs on one A100.
+  \item Evaluated hallucination, calibration (\textbf{ECE = 0.061}), adversarial robustness, grounding and agentic safety (100\% task completion), and reported that fine-tuned LLaVA (F1 = 0.411) \textbf{underperformed CLIP zero-shot (F1 = 0.645)} rather than hiding the negative result.
+\end{itemize}
+\vspace{3pt}
+\fi
+\ifShowIOT
+\project{Full-Stack IoT Device Monitoring \& Control Platform}{FastAPI, WebSockets, REST, Flutter, Dart, Material 3}
+\begin{itemize}
+  \item Designed a FastAPI backend for a smart pet-care company (automated feeder and litter devices) with REST endpoints and a persistent WebSocket stream for real-time telemetry, control commands and event logging.
+  \item Shipped a Flutter client to \textbf{6 platforms} (Android, iOS, web, Windows, Linux, macOS) from one codebase, with a live status panel, event log and manual command workflow.
+\end{itemize}
+\vspace{3pt}
+\fi
+\ifShowEMG
+\project{EMG-Based 3D Prosthetic Arm with 5 Degrees of Freedom (IEEE eIT 2025)}{Embedded systems, EMG signal acquisition, SVM, ANN, Decision Trees}
+\begin{itemize}
+  \item Developed the gesture-recognition pipeline for a low-cost, non-invasive 5-DOF prosthetic arm (EMG front end, microcontroller capture, filtering, real-time classification), reaching up to \textbf{92.35\% accuracy}.
+  \item Debugged noise, grounding and timing faults on the bench and validated vibrotactile feedback (p = 0.04, r = 0.9985).
+\end{itemize}
+\vspace{3pt}
+\fi
+\ifShowNIDS
+\project{Hybrid Network Intrusion Detection System}{Python, XGBoost, Random Forest, LightGBM, Isolation Forest, scikit-learn}
+\begin{itemize}
+  \item Paired Isolation Forest anomaly detection with supervised classifiers over 257,673 UNSW-NB15 network records, with SMOTE, mutual-information feature selection and K-Means/Apriori pattern mining for interpretable attack analysis.
+\end{itemize}
+\vspace{3pt}
+\fi
+
+% ===== PUBLICATIONS =====
+\ifShowPUBS
+\section{Publications}
+\begin{itemize}
+  \item {\small S. A. Raza Sherazi, S. S. Hassan Sherazi, D. S. Engstrom, A. Qazi, \textbf{F. Q. Khawar}, and M. Sherazi, ``Machine Learning Driven EMG-Based 3D Prosthetic Arm with 5 Degrees of Freedom,'' \textit{2025 IEEE International Conference on Electro Information Technology (eIT)}, pp. 330\textendash{}337. \href{https://doi.org/10.1109/eIT64391.2025.11103684}{doi:10.1109/eIT64391.2025.11103684}}
+  \item {\small \textbf{In preparation:} benchmark paper on failure recoverability for vision-language-action models (co-author, with S. M. M. Mandadapu and Prof. Yi Zhu).}
+\end{itemize}
+\fi
+
+% ===== PROGRAMS =====
+\section{Programs \& Certifications}
+\ifShowAPPLE
+\role{Apple Developer Academy, Foundation Program}{Michigan State University \& Apple, Detroit, MI}{Completed Apr 2026}
+\begin{itemize}
+  \item Completed the intensive Foundation Program covering user research, product design, UX workflows, prototyping and \textbf{Swift} fundamentals; teamed up to ideate, prototype and present an iOS app solving a real-world user problem.
+\end{itemize}
+\vspace{3pt}
+\fi
+\ifShowAPPLEACAD
+\role{Apple Developer Academy, Academy Program}{Michigan State University \& Apple, Detroit, MI}{Aug 2026\dash Sep 2026}
+\begin{itemize}
+  \item Selected through interviews for the \textbf{only Apple Developer Academy in the United States}; built native iOS apps in \textbf{Swift and SwiftUI} on cross-functional Challenge Based Learning teams before leaving the nine-month program to focus on research.
+\end{itemize}
+\vspace{3pt}
+\fi
+\ifShowSEMI
+\role{SEMI University Certifications, Semiconductor Technology \& Manufacturing}{SEMIEXPO Heartland}{Apr 2026}
+\begin{itemize}
+  \item Completed Understanding Semiconductor Technology and Business and Overview of Semiconductor Manufacturing: IC design, wafer processing and transistor technologies.
+\end{itemize}
+\vspace{3pt}
+\fi
+
+% ===== LEADERSHIP =====
+\section{Leadership \& Service}
+\ifShowECOM
+\role{Co-Founder / Creative Project Manager}{Ecombranding.co, Islamabad, Pakistan}{Feb 2021\dash Nov 2024}
+\begin{itemize}
+  \item Built and led a cross-functional branding and e-commerce team serving \textbf{200+ clients} and generating \textbf{\$200K+ revenue}; shipped Next.js, Shopify and Webflow storefronts.
+\end{itemize}
+\vspace{3pt}
+\fi
+\ifShowSHELL
+\role{President, Team Hammerhead}{Shell Eco-Marathon Asia}{Jan 2018\dash Dec 2020}
+\begin{itemize}
+  \item Led a multidisciplinary team designing an energy-efficient electric vehicle with embedded control; placed \textbf{6th globally} in Singapore.
+\end{itemize}
+\vspace{3pt}
+\fi
+\ifShowASB
+\role{Community Volunteer, Alternative Spring Break Detroit}{Wayne State University, Detroit, MI}{}
+\begin{itemize}
+  \item Six-day community engagement and service-learning program focused on volunteer service, teamwork and leadership.
+\end{itemize}
+\vspace{3pt}
+\fi
+
+\end{document}
