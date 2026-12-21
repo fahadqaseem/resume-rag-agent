@@ -12,6 +12,7 @@ import streamlit as st
 
 load_dotenv()
 
+from src import apple_fm
 from src.agent import build_agent
 from src.ingest import chunk_text
 from src.retriever import build_components, combine_retrievers
@@ -188,9 +189,9 @@ def _render_graded_docs(graded_docs: list[dict]) -> str:
 
 
 @st.cache_resource(show_spinner="Chunking resume and loading Chroma vector store...")
-def load_pipeline_components(raw_text: str, source_name: str, k: int, _key_fingerprint: str):
+def load_pipeline_components(raw_text: str, source_name: str, k: int, embedding_backend: str, _key_fingerprint: str):
     chunks = chunk_text(raw_text, source_name)
-    bm25, dense, info = build_components(chunks, k=k)
+    bm25, dense, info = build_components(chunks, k=k, embedding_backend=embedding_backend)
     return chunks, bm25, dense, info
 
 
@@ -206,15 +207,34 @@ st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
 with st.sidebar:
     st.markdown("### Configuration")
 
-    api_key_env = os.environ.get("GOOGLE_API_KEY") or os.environ.get("GEMINI_API_KEY")
-    if api_key_env:
-        st.success("Gemini API key loaded from environment / `.env`")
-        active_key = api_key_env
+    backend_label = st.radio(
+        "Model backend",
+        ["Gemini (Cloud API)", "Apple On-Device (100% Local)"],
+        index=0,
+    )
+    use_apple = backend_label.startswith("Apple")
+    backend = "apple" if use_apple else "gemini"
+    embedding_backend = "local" if use_apple else "gemini"
+
+    active_key = ""
+    if use_apple:
+        avail, status = apple_fm.is_available()
+        if avail:
+            st.success("Apple Foundation Model ready (offline)")
+        else:
+            st.error(f"Apple FM unavailable: {status}")
+        st.caption("Embeddings: local `all-MiniLM-L6-v2` (ONNX)")
     else:
-        typed_key = st.text_input("Gemini API Key", type="password", placeholder="Paste GOOGLE_API_KEY...")
-        if typed_key:
-            os.environ["GOOGLE_API_KEY"] = typed_key
-        active_key = typed_key
+        api_key_env = os.environ.get("GOOGLE_API_KEY") or os.environ.get("GEMINI_API_KEY")
+        if api_key_env:
+            st.success("Gemini API key loaded from environment / `.env`")
+            active_key = api_key_env
+        else:
+            typed_key = st.text_input("Gemini API Key", type="password", placeholder="Paste GOOGLE_API_KEY...")
+            if typed_key:
+                os.environ["GOOGLE_API_KEY"] = typed_key
+            active_key = typed_key
+        st.caption("Embeddings: `models/gemini-embedding-001`")
 
     st.divider()
     st.markdown("#### Resume Source")
@@ -253,12 +273,16 @@ with st.sidebar:
         disabled=(mode != "hybrid"),
     )
     enable_grader = st.toggle("Enable relevance grader node", value=True)
-    model_name = st.text_input("Gemini model", value="gemini-3.5-flash-lite")
+    if use_apple:
+        model_name = "Apple SystemLanguageModel"
+        st.caption("**Model:** on-device ~3B (4,096-token window)")
+    else:
+        model_name = st.text_input("Gemini model", value="gemini-3.5-flash-lite")
 
-    key_fp = hashlib.sha256((active_key or "").encode()).hexdigest()[:8]
-    chunks, bm25, dense, info = load_pipeline_components(raw_text, source_name, k, key_fp)
+    key_fp = hashlib.sha256((active_key or "").encode()).hexdigest()[:8] if not use_apple else "local"
+    chunks, bm25, dense, info = load_pipeline_components(raw_text, source_name, k, embedding_backend, key_fp)
     retriever = combine_retrievers(bm25, dense, mode=mode, bm25_weight=bm25_weight)
-    agent = build_agent(retriever, model=model_name, enable_grader=enable_grader)
+    agent = build_agent(retriever, model=model_name, enable_grader=enable_grader, backend=backend)
 
     st.divider()
     st.markdown("#### Index Status")
@@ -280,7 +304,7 @@ st.markdown(
     f"""
     <div class="hero-header">
       <h1>📄 Resume RAG Agent</h1>
-      <p>Interactive Corrective RAG built with LangChain, LangGraph, Chroma &amp; Gemini — inspect routing, hybrid retrieval, and chunk grading on every turn.</p>
+      <p>Interactive Corrective RAG built with LangChain, LangGraph, Chroma &amp; Gemini or Apple On-Device Foundation Models — inspect routing, hybrid retrieval, and chunk grading on every turn.</p>
       <div class="pill-row">
         <span class="pill pill-cyan">{html.escape(mode_label)}</span>
         <span class="pill pill-indigo">{html.escape(grader_pill)}</span>
@@ -385,7 +409,7 @@ with tab_compare:
         with col_d:
             st.markdown(f"#### Chroma (Embeddings) · `{len(dense_docs)}`")
             if dense is None:
-                st.info("Dense search unavailable — set a Gemini API key to enable Chroma.")
+                st.info("Dense search unavailable — check your embedding backend in the sidebar.")
             for idx, d in enumerate(dense_docs, 1):
                 st.markdown(
                     f'<div class="compare-card"><span class="rank-tag">#{idx}</span><br>{html.escape(d.page_content)}</div>',

@@ -10,11 +10,13 @@ from langchain_core.documents import Document
 from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel, Field
 
-GENERATE_PROMPT = (
-    "Answer the question using ONLY the verified resume excerpts below. "
-    "Be concise and accurate. If the answer is not in the excerpts, say you don't know.\n\n"
-    "Context:\n{context}\n\nQuestion: {question}"
+GENERATE_INSTRUCTIONS = (
+    "Answer the question using ONLY the verified resume excerpts provided. "
+    "Accept natural synonyms and abbreviations when matching the question to the excerpts. "
+    "Be concise and accurate. If the answer is genuinely not supported by the excerpts, say you don't know."
 )
+
+GENERATE_PROMPT = GENERATE_INSTRUCTIONS + "\n\nContext:\n{context}\n\nQuestion: {question}"
 
 GRADE_PROMPT = (
     "You are a strict relevance grader for a resume RAG pipeline.\n"
@@ -52,7 +54,14 @@ def _extract_text(content) -> str:
     return str(content)
 
 
-def build_agent(retriever, model: str = "gemini-3.5-flash-lite", enable_grader: bool = True):
+def build_agent(retriever, model: str = "gemini-3.5-flash-lite",
+                enable_grader: bool = True, backend: str = "gemini"):
+    """Compile the Corrective RAG LangGraph agent.
+
+    backend:
+      - "gemini": Google Gemini cloud API (`model`)
+      - "apple":  Apple on-device Foundation Model via `src/apple_fm.py`
+    """
     def _llm():
         from langchain_google_genai import ChatGoogleGenerativeAI
         return ChatGoogleGenerativeAI(model=model)
@@ -103,25 +112,39 @@ def build_agent(retriever, model: str = "gemini-3.5-flash-lite", enable_grader: 
                 "steps": state["steps"] + [f"grade skipped ({len(docs)}/{len(docs)})"],
             }
 
-        excerpts = "\n\n".join(f"[{i}] {d.page_content}" for i, d in enumerate(docs))
-        prompt = GRADE_PROMPT.format(question=state["question"], excerpts=excerpts)
         try:
-            result = _llm().with_structured_output(RelevanceGrades).invoke(prompt)
-            by_idx = {g.index: g for g in result.grades}
             graded = []
             relevant_docs = []
-            for i, d in enumerate(docs):
-                g = by_idx.get(i)
-                is_rel = bool(g.relevant) if g is not None else False
-                reason = g.reason if g is not None else "Not marked relevant by grader."
-                graded.append({
-                    "content": d.page_content,
-                    "source": d.metadata.get("source", "resume"),
-                    "relevant": is_rel,
-                    "reason": reason,
-                })
-                if is_rel:
-                    relevant_docs.append(d)
+            if backend == "apple":
+                # Grade one chunk at a time to stay inside the 4,096-token on-device window
+                from src import apple_fm
+                for d in docs:
+                    is_rel, reason = apple_fm.grade_chunk(state["question"], d.page_content)
+                    graded.append({
+                        "content": d.page_content,
+                        "source": d.metadata.get("source", "resume"),
+                        "relevant": is_rel,
+                        "reason": reason,
+                    })
+                    if is_rel:
+                        relevant_docs.append(d)
+            else:
+                excerpts = "\n\n".join(f"[{i}] {d.page_content}" for i, d in enumerate(docs))
+                prompt = GRADE_PROMPT.format(question=state["question"], excerpts=excerpts)
+                result = _llm().with_structured_output(RelevanceGrades).invoke(prompt)
+                by_idx = {g.index: g for g in result.grades}
+                for i, d in enumerate(docs):
+                    g = by_idx.get(i)
+                    is_rel = bool(g.relevant) if g is not None else False
+                    reason = g.reason if g is not None else "Not marked relevant by grader."
+                    graded.append({
+                        "content": d.page_content,
+                        "source": d.metadata.get("source", "resume"),
+                        "relevant": is_rel,
+                        "reason": reason,
+                    })
+                    if is_rel:
+                        relevant_docs.append(d)
             step_label = f"grade ({len(relevant_docs)}/{len(docs)} kept)"
         except Exception as e:
             # Fail open so a transient grader error doesn't drop valid context
@@ -154,10 +177,15 @@ def build_agent(retriever, model: str = "gemini-3.5-flash-lite", enable_grader: 
 
     def generate(state: State):
         context = "\n\n".join(d.page_content for d in state["relevant_docs"])
-        prompt = GENERATE_PROMPT.format(context=context, question=state["question"])
         try:
-            content = _llm().invoke(prompt).content
-            answer = _extract_text(content)
+            if backend == "apple":
+                from src import apple_fm
+                user_prompt = f"Context:\n{context}\n\nQuestion: {state['question']}"
+                answer = apple_fm.generate(GENERATE_INSTRUCTIONS, user_prompt)
+            else:
+                prompt = GENERATE_PROMPT.format(context=context, question=state["question"])
+                content = _llm().invoke(prompt).content
+                answer = _extract_text(content)
         except Exception as e:
             answer = f"[LLM unavailable: {type(e).__name__}: {e}] Retrieved context:\n{context[:600]}"
         return {

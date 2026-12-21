@@ -9,11 +9,12 @@
 [![LangGraph](https://img.shields.io/badge/LangGraph-Corrective_RAG-818CF8?style=for-the-badge)](https://langchain-ai.github.io/langgraph/)
 [![Chroma](https://img.shields.io/badge/Chroma-Vector_DB-FC521F?style=for-the-badge)](https://www.trychroma.com/)
 [![Gemini](https://img.shields.io/badge/Google_Gemini-3.5_Flash_Lite-4285F4?style=for-the-badge&logo=googlegemini&logoColor=white)](https://ai.google.dev/)
+[![Apple FM](https://img.shields.io/badge/Apple_Silicon-On--Device_FM-111827?style=for-the-badge&logo=apple&logoColor=white)](https://developer.apple.com/documentation/foundationmodels)
 [![Streamlit](https://img.shields.io/badge/Streamlit-Chat_UI-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://streamlit.io/)
 
-**A hands-on Corrective Hybrid RAG agent built to understand LangChain, LangGraph, and Chroma — tested on my own resume.**
+**A hands-on Corrective Hybrid RAG agent built to understand LangChain, LangGraph, and Chroma — runnable with Gemini or 100% offline on Apple Silicon.**
 
-[Why I Built This](#-why-i-built-this) · [How It Works](#-how-it-works) · [Hybrid Search Experiment](#-why-hybrid-search-real-experiment) · [Streamlit App](#-streamlit-chat--trace-app) · [Quickstart](#-quickstart)
+[Why I Built This](#-why-i-built-this) · [How It Works](#-how-it-works) · [Gemini vs. Apple On-Device](#-gemini-cloud-vs-apple-on-device-100-offline) · [Streamlit App](#-streamlit-chat--trace-app) · [Quickstart](#-quickstart)
 
 </div>
 
@@ -89,7 +90,26 @@ Launch the interactive web UI with `streamlit run app.py`:
 | **💬 Chat & Trace** | Full chat interface with clickable sample prompts and an expandable **Inspect RAG pipeline** panel under every answer showing the LangGraph node path and every `RELEVANT` / `FILTERED` chunk with the grader's reason. |
 | **⚖️ Compare Search** | Side-by-side 3-column lab comparing **BM25**, **Chroma embeddings**, and **Hybrid RRF** on any query. |
 | **🧭 How It Works** | Quick architectural overview right inside the app. |
-| **Sidebar Controls** | Upload your own `.tex` / `.txt` / `.md` resume, switch search modes (`Hybrid`, `BM25 only`, `Chroma only`), tune `top-k` and `BM25 vs. Chroma` weights, toggle the relevance grader ON/OFF, and check Chroma cache status. |
+| **Sidebar Controls** | Upload your own `.tex` / `.txt` / `.md` resume, toggle between **Gemini Cloud** and **Apple On-Device (100% Local)**, switch search modes (`Hybrid`, `BM25 only`, `Chroma only`), tune `top-k` and `BM25 vs. Chroma` weights, toggle the relevance grader ON/OFF, and check Chroma cache status. |
+
+---
+
+## 🍎 Gemini Cloud vs. Apple On-Device (100% Offline)
+
+Because resumes are personal, I added a **100% offline macOS backend** powered by Apple's native **`FoundationModels`** framework (`src/apple_fm_cli.swift` + `src/apple_fm.py`) and Chroma's built-in local **`all-MiniLM-L6-v2` ONNX** embeddings (384-dim, zero PyTorch, zero API key).
+
+- Compiles automatically via `swiftc` from Xcode Command Line Tools — **no full Xcode install required**.
+- Uses Apple's **`DynamicGenerationSchema` Guided Generation** (no Xcode macro plugin needed) to grade chunks one at a time inside the on-device **4,096-token** context window.
+- Stores local vectors in a separate Chroma collection (`resume_local_<hash>`) so Gemini and MiniLM vectors never collide.
+
+| Question | Gemini Cloud (`gemini-3.5-flash-lite`) | Apple On-Device (`M4 Pro`, ~4.5–5.2s) |
+|---|---|---|
+| `"What mobile phone or iPhone experience do I have?"` | `3/6 kept` → detailed summary (Apple Developer Academy, Swift/SwiftUI) | `3/6 kept` → even caught **Flutter client shipped to iOS**! Concise answer. |
+| `"What did I find when reproducing MeshFlow?"` | `3/4 kept` → `10⁻⁷`, `5× lower`, `0.030 vs. 0.157` | `3/4 kept` → exact same numbers (`10^-7`, `0.030 vs. 0.157`) |
+| `"Where did I work in Tokyo?"` | `0/6 kept` → `fallback` (blocked before generation) | `1/6 kept` (1 false positive from ~3B grader) → **grounded generator still replied `"Don't know."`** |
+| `"Hey!"` | `route → small_talk` | `route → small_talk` (`0.00s`) |
+
+> **Cool RAG takeaway:** On `"Tokyo?"`, the smaller ~3B local grader let one chunk slip through, yet strict grounding in `generate` still stopped a hallucination — a real example of why production RAG uses **defense in depth**!
 
 ---
 
@@ -121,7 +141,8 @@ streamlit run app.py
 
 ### Or run the terminal chat
 ```bash
-python main.py                      # uses data/resume.tex
+python main.py                      # Gemini Cloud API (uses data/resume.tex)
+python main.py --apple              # 100% offline: Apple On-Device + local MiniLM ONNX
 python main.py path/to/other.txt    # any .tex, .txt, or .md file
 ```
 
@@ -144,8 +165,10 @@ resume-rag-agent/
 ├── main.py               # Minimal terminal chat with execution trace
 ├── src/
 │   ├── ingest.py         # LaTeX/text cleaning + RecursiveCharacterTextSplitter
-│   ├── retriever.py      # BM25 + Chroma (Gemini embeddings) + RRF EnsembleRetriever
-│   └── agent.py          # LangGraph Corrective RAG (route, retrieve, grade, fallback, generate)
+│   ├── retriever.py      # BM25 + Chroma (Gemini or local MiniLM ONNX) + RRF EnsembleRetriever
+│   ├── agent.py          # LangGraph Corrective RAG (Gemini or Apple On-Device)
+│   ├── apple_fm.py       # Python bridge to Apple FoundationModels (auto-compiles Swift helper)
+│   └── apple_fm_cli.swift# Native Swift 6 CLI using DynamicGenerationSchema guided generation
 ├── data/
 │   └── resume.tex        # Sample resume
 ├── assets/
@@ -176,6 +199,7 @@ resume-rag-agent/
 - [x] **v1 — Minimal RAG:** LaTeX ingestion, chunking, BM25 retrieval, LangGraph `route → retrieve → generate`
 - [x] **v2 — Gemini + Hybrid Search:** Switched to Gemini (`gemini-3.5-flash-lite`), added `models/gemini-embedding-001` + persisted Chroma DB + `EnsembleRetriever` (RRF)
 - [x] **v3 — Corrective RAG + UI:** Added batched structured relevance **grader node** with safe `fallback` branch and the interactive **Streamlit** app with side-by-side retriever comparison
+- [x] **v4 — 100% Offline Apple Silicon Mode:** Added native Swift `FoundationModels` bridge (`DynamicGenerationSchema` guided generation, no Xcode required) + offline `all-MiniLM-L6-v2` ONNX embeddings in Chroma, toggleable right in the Streamlit sidebar and `main.py --apple`
 
 <div align="center">
   <sub>Built with curiosity to learn RAG end-to-end — feel free to fork it and swap in your own resume!</sub>
