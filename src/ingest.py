@@ -17,9 +17,13 @@ def latex_to_text(raw: str) -> str:
     return re.sub(r"\n\s*\n+", "\n", t).strip()
 
 
-def load_chunks(path: str, chunk_size: int = 500, chunk_overlap: int = 80):
-    raw = Path(path).read_text(encoding="utf-8")
-    text = latex_to_text(raw) if path.endswith(".tex") else raw
-    doc = Document(page_content=text, metadata={"source": Path(path).name})
+def chunk_text(raw: str, source: str, chunk_size: int = 500, chunk_overlap: int = 80):
+    text = latex_to_text(raw) if source.lower().endswith(".tex") else raw
+    doc = Document(page_content=text, metadata={"source": source})
     splitter = RecursiveCharacterTextSplitter(chunk_size=chunk_size, chunk_overlap=chunk_overlap)
     return splitter.split_documents([doc])
+
+
+def load_chunks(path: str, chunk_size: int = 500, chunk_overlap: int = 80):
+    raw = Path(path).read_text(encoding="utf-8")
+    return chunk_text(raw, Path(path).name, chunk_size=chunk_size, chunk_overlap=chunk_overlap)

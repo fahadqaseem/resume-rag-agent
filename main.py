@@ -12,7 +12,14 @@ chunks = load_chunks(path)
 agent = build_agent(build_retriever(chunks))
 print(f"Loaded {len(chunks)} chunks from {path}. Type a question, or 'quit'.\n")
 while True:
-    q = input("You: ").strip()
+    try:
+        q = input("You: ").strip()
+    except (EOFError, KeyboardInterrupt):
+        print()
+        break
     if q.lower() in {"quit", "exit", ""}:
         break
-    print("Agent:", agent.invoke({"question": q})["answer"], "\n")
+    result = agent.invoke({"question": q})
+    trace = " → ".join(result.get("steps", []))
+    print(f"[{trace}]")
+    print("Agent:", result["answer"], "\n")
